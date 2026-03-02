@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Dashboard</h1>
+        <p>Upload a resume and job description to get started.</p>
+    </div>
+
+    <div class="glass-card upload-section">
+        <div>
+            <h3>Job Description</h3>
+            <p style="color:var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Paste the target job description here.</p>
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <label style="margin: 0;">Or select a saved job:</label>
+                    <select id="savedJobs" class="form-control" style="width: 60%; padding: 0.5rem;">
+                        <option value="">-- Custom New Job --</option>
+                    </select>
+                </div>
+                <input type="text" id="jobTitle" class="form-control" placeholder="Job Title" style="margin-bottom: 1rem;">
+                <textarea id="jobDesc" class="form-control" placeholder="Paste job description text here..."></textarea>
+            </div>
+        </div>
+        
+        <div>
+            <h3>Upload Resume</h3>
+            <p style="color:var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">PDF or DOCX format</p>
+            <div class="drop-zone" id="dropZone">
+                <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--primary);">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <p>Drag & drop file here or <span style="color:var(--primary)">browse</span></p>
+                <input type="file" id="fileInput" style="display:none;" accept=".pdf,.doc,.docx,.txt">
+                <p id="fileNameDisplay" style="margin-top:0.5rem; font-weight:600; color:#fff;"></p>
+            </div>
+            <div class="loader-container" id="loader">
+                <div class="loader"></div>
+                <p>AI is analyzing the resume...</p>
+            </div>
+            <button class="btn-primary" id="analyzeBtn" style="margin-top: 1rem;">Run Analysis</button>
+        </div>
+    </div>
+
+    <div class="glass-card history-section">
+        <h2>Recent Scans</h2>
+        <div class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Resume</th>
+                        <th>Job Title</th>
+                        <th>ATS Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+We are looking for a Senior Full Stack Python Developer.
+
+Requirements:
+- 5+ years of experience with Python, Flask, or Django
+- Strong experience with REST APIs and microservices
+- Frontend experience with HTML, CSS, JavaScript, and React
+- Knowledge of relational databases like PostgreSQL or MySQL
+- Familiarity with cloud services like AWS or Azure
+- Experience with Docker and Kubernetes is a plus
+- Strong understanding of data structures, algorithms, and software design
+- Experience working in Agile environments

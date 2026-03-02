@@ -1,0 +1,26 @@
+John Doe
+Full Stack Software Engineer
+john.doe@email.com | (123) 456-7890 | github.com/johndoe
+
+Summary:
+Experienced software engineer with 5 years of experience building scalable web applications. Strong background in backend development with Python and machine learning integration.
+
+Experience:
+Software Engineer, Tech Solutions Inc (2020 - Present)
+- Developed RESTful APIs using Python and Flask
+- Designed and maintained PostgreSQL databases for large-scale applications
+- Built frontend interfaces using React, JavaScript, HTML, and CSS
+- Deployed applications using Docker containers
+
+Junior Developer, WebCorp (2018 - 2020)
+- Assisted in building internal tools using Django and SQL
+- Collaborated with Agile teams to deliver software on time
+- Implemented basic UI enhancements using CSS and Javascript
+
+Education:
+B.S. in Computer Science, State University, 2018
+
+Skills:
+Languages: Python, JavaScript, HTML, CSS, SQL, Java
+Frameworks: Flask, Django, React, Node.js
+Tools: Git, Docker, PostgreSQL, AWS

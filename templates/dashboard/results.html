@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1>Analysis Results</h1>
+            <p id="resumeFilename" style="color:var(--text-muted);"></p>
+        </div>
+        <a href="{{ url_for('main.dashboard') }}" class="btn-primary" style="width: auto; background: rgba(255,255,255,0.1);">Back to Dashboard</a>
+    </div>
+
+    <div class="results-grid">
+        <!-- 1st Col: Score -->
+        <div class="glass-card score-card">
+            <h2 class="section-title">ATS Match Score</h2>
+            <div class="score-circle-container">
+                <canvas id="scoreChart"></canvas>
+                <div class="score-text" id="scoreText">0<span>%</span></div>
+            </div>
+            <p id="scoreFeedback" style="margin-top: 1rem; color: var(--text-muted);"></p>
+        </div>
+
+        <!-- 2nd Col: Details -->
+        <div class="glass-card">
+            <h2 class="section-title">Skills Analysis</h2>
+            
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-muted);">Skills Extracted from Resume</h3>
+                <div class="skills-list" id="extractedSkillsList"></div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-muted);">Missing Job Skills</h3>
+                    <span class="score-badge" id="matchPercentage">0% Skills Match</span>
+                </div>
+                <div class="skills-list" id="missingSkillsList"></div>
+            </div>
+
+            <h2 class="section-title">Improvement Suggestions</h2>
+            <ul class="suggestions-list" id="suggestionsList"></ul>
+        </div>
+    </div>
+</div>
+<script>
+    // Pass the ID to the JS scope
+    window.RESUME_ID = parseInt("{{ resume_id }}");
+</script>
+{% endblock %}

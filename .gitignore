@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+venv/
+env/
+
+# Database
+app.db
+*.sqlite3
+
+# Uploads
+uploads/
+
+# OS specific files
+.DS_Store
+Thumbs.db
