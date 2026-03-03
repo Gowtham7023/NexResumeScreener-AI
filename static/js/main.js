@@ -1,20 +1,33 @@
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Setup Navbar based on auth state
-    const token = getCookie('token');
     const navLinks = document.getElementById('nav-links');
     
     if (navLinks) {
-        if (token) {
-            navLinks.innerHTML = `
-                <a href="/dashboard">Dashboard</a>
-                <a href="/auth/logout" class="nav-btn">Logout</a>
-            `;
-        } else {
-            navLinks.innerHTML = `
-                <a href="/auth/login" class="nav-btn">Login</a>
-                <a href="/auth/register" class="nav-btn" style="background:var(--primary); color:#fff; border:none;">Sign Up</a>
-            `;
-        }
+        onAuthStateChanged(window.firebaseAuth, (user) => {
+            if (user) {
+                navLinks.innerHTML = `
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="#" id="logoutBtn" class="nav-btn">Logout</a>
+                `;
+                
+                document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    await signOut(window.firebaseAuth);
+                    setCookie('token', '', -1); // Clear session token fallback
+                    window.location.href = '/auth/login';
+                });
+            } else {
+                navLinks.innerHTML = `
+                    <a href="/auth/login" class="nav-btn">Login</a>
+                    <a href="/auth/register" class="nav-btn" style="background:var(--primary); color:#fff; border:none;">Sign Up</a>
+                `;
+                if(window.location.pathname === '/dashboard') {
+                    window.location.href = '/auth/login';
+                }
+            }
+        });
     }
 
     // 2. Auth Forms
@@ -27,10 +40,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertBox = document.getElementById('alert-box');
             
             try {
-                const res = await fetch('/auth/login', {
+                const userCredential = await signInWithEmailAndPassword(window.firebaseAuth, username, password);
+                const user = userCredential.user;
+                
+                // Exchange Firebase auth for Backend JWT Session
+                const res = await fetch('/auth/firebase-login', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, password})
+                    body: JSON.stringify({email: user.email})
                 });
                 const data = await res.json();
                 
@@ -38,10 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     setCookie('token', data.token, 1);
                     window.location.href = '/dashboard';
                 } else {
-                    alertBox.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+                    alertBox.innerHTML = `<div class="alert alert-error">Backend auth failed: ${data.message}</div>`;
                 }
             } catch (err) {
-                alertBox.innerHTML = `<div class="alert alert-error">An error occurred.</div>`;
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
             }
         });
     }
@@ -56,20 +73,29 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertBox = document.getElementById('alert-box');
             
             try {
-                const res = await fetch('/auth/register', {
+                // Since user requested 'username', Firebase primarily uses Email/Password. 
+                // We will treat username input as email if it has @, otherwise append a dummy domain (or they should just use email for username field)
+                const loginEmail = email || (username.includes('@') ? username : `${username}@nexscreener.com`);
+                
+                const userCredential = await createUserWithEmailAndPassword(window.firebaseAuth, loginEmail, password);
+                const user = userCredential.user;
+                
+                // Also create the user in the backend DB for relationship mapping
+                const res = await fetch('/auth/firebase-login', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, email, password})
+                    body: JSON.stringify({email: user.email})
                 });
-                const data = await res.json();
                 
                 if (res.ok) {
-                    window.location.href = '/auth/login';
+                    const data = await res.json();
+                    setCookie('token', data.token, 1);
+                    window.location.href = '/dashboard';
                 } else {
-                    alertBox.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+                    window.location.href = '/auth/login';
                 }
             } catch (err) {
-                alertBox.innerHTML = `<div class="alert alert-error">An error occurred.</div>`;
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
             }
         });
     }
@@ -82,10 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedFile = null;
 
     if (dropZone) {
-        if (!token) {
-            window.location.href = '/auth/login';
-            return;
-        }
+        // Auth state listener handles redirect for dashboard now
 
         dropZone.addEventListener('click', () => fileInput.click());
         
@@ -153,6 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const loader = document.getElementById('loader');
             loader.style.display = 'block';
             analyzeBtn.disabled = true;
+
+            const token = getCookie('token');
 
             try {
                 const res = await fetch('/api/upload', {

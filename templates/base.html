@@ -19,6 +19,28 @@
 
     {% block content %}{% endblock %}
 
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Firebase Base Config & Initialization -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-analytics.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDq8TUSJbjkWhxmouY8HgHOa3O4jy2Og7M",
+            authDomain: "nexressumescannerai.firebaseapp.com",
+            projectId: "nexressumescannerai",
+            storageBucket: "nexressumescannerai.firebasestorage.app",
+            messagingSenderId: "414782160679",
+            appId: "1:414782160679:web:946e63dc7999efc5923302",
+            measurementId: "G-GVWHEZBV3X"
+        };
+        
+        window.firebaseApp = initializeApp(firebaseConfig);
+        window.firebaseAnalytics = getAnalytics(window.firebaseApp);
+        window.firebaseAuth = getAuth(window.firebaseApp);
+        window.firebaseDb = getFirestore(window.firebaseApp);
+    </script>
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

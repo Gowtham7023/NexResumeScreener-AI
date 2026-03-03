@@ -64,3 +64,30 @@ def logout():
     resp = redirect(url_for('auth.login'))
     resp.set_cookie('token', '', expires=0)
     return resp
+
+@auth_bp.route('/firebase-login', methods=['POST'])
+def firebase_login():
+    data = request.get_json()
+    if not data or not data.get('email'):
+        return jsonify({'message': 'Missing email'}), 400
+        
+    email = data['email']
+    username = email.split('@')[0] # Fallback username
+    
+    user = User.query.filter_by(email=email).first()
+    
+    # If user doesn't exist in local DB but exists in Firebase, create them locally
+    if not user:
+        user = User(username=username, email=email)
+        # We don't need a real password since Firebase handles auth, but we need to satisfy the DB constraint
+        import secrets
+        user.set_password(secrets.token_urlsafe(16))
+        db.session.add(user)
+        db.session.commit()
+        
+    token = jwt.encode({
+        'user_id': user.id,
+        'exp': datetime.datetime.utcnow() + datetime.timedelta(hours=24)
+    }, current_app.config['SECRET_KEY'], algorithm="HS256")
+    
+    return jsonify({'token': token, 'user': user.username})
